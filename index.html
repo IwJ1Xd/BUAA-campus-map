@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f7fb">
+  <title>北航空天导览图 · 学院路校区</title>
+  <link rel="stylesheet" href="campus.css">
+  <script src="campus-data.js" defer></script>
+  <script src="campus-data-custom.js" defer></script>
+  <script src="campus-roads.js" defer></script>
+  <script src="campus-faq.js" defer></script>
+  <script src="campus-ai-config.js" defer></script>
+  <script src="campus-app.js" defer></script>
+  <script src="campus-store.js" defer></script>
+  <script src="campus-map.js" defer></script>
+  <script src="campus-detail.js" defer></script>
+  <script src="campus-search.js" defer></script>
+  <script src="campus-editor.js" defer></script>
+  <script src="campus-ai.js" defer></script>
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-building" viewBox="0 0 24 24"><path d="M5 20V8l7-4 7 4v12h-4v-5H9v5H5Z"/></symbol>
+    <symbol id="icon-tree" viewBox="0 0 24 24"><path d="M12 2 6 11h4l-3 4h10l-3-4h4L12 2Zm-1 13h2v6h-2v-6Z"/></symbol>
+    <symbol id="icon-racket" viewBox="0 0 24 24"><circle cx="10" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m14 13 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-gate" viewBox="0 0 24 24"><path d="M4 20V9h3v11H4Zm13 0V9h3v11h-3ZM7 9h10v3H7V9Z"/></symbol>
+    <symbol id="icon-dining" viewBox="0 0 24 24"><path d="M4 11h16v2a7 7 0 0 1-5 6.7V21H9v-1.3A7 7 0 0 1 4 13v-2Zm4-6h2v4H8V5Zm3 0h2v4h-2V5Zm3 0h2v4h-2V5Z"/></symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-6v-5h-4v5H4v-9Z"/></symbol>
+    <symbol id="icon-road" viewBox="0 0 24 24"><path d="M6 20 10 4h4l4 16h-2l-1-5h-6l-1 5H6Zm4-7h4l-1-5h-2l-1 5Z"/></symbol>
+    <symbol id="icon-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2h-2V6a1 1 0 0 0-2 0v2H9Z"/></symbol>
+    <symbol id="icon-box" viewBox="0 0 24 24"><path d="M4 7 12 3l8 4v10l-8 4-8-4V7Zm8 0 6 3-6 3-6-3 6-3Z"/></symbol>
+    <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="M13 2 5 14h5l-1 8 8-12h-5l1-8Z"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v2h-2V7Zm0 4h2v6h-2v-6Z"/></symbol>
+  </svg>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <span>北航新生助手</span>
+      </div>
+      <div class="masthead-actions">
+        <span class="masthead-location">学院路校区</span>
+        <button class="ghost-button" id="ai-toggle" type="button">问 AI</button>
+        <button class="icon-button" id="edit-toggle" type="button" aria-label="添加或修改地点" title="添加或修改地点">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <header class="intro">
+      <p class="campus-name">BEIHANG CAMPUS MAP</p>
+      <h1>北航<span>空天导览图</span></h1>
+      <p class="intro-copy desktop-copy">拖动浏览校园，滚动鼠标看细节；悬停地点看详情。</p>
+      <p class="intro-copy touch-copy">拖动浏览校园，双指张开看细节；点按地点看详情。</p>
+
+      <div class="finder">
+        <form id="place-search" role="search" aria-label="查找校园地点">
+          <label for="place-query">查找地点</label>
+          <div class="search-field">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="place-query" type="search" placeholder="搜楼名、俗称或别名" autocomplete="off"
+              aria-controls="place-matches" aria-expanded="false" aria-autocomplete="list">
+            <button type="submit">搜索</button>
+          </div>
+        </form>
+        <div class="search-results" id="place-matches" hidden>
+          <p id="match-status" role="status"></p>
+          <ul id="match-list" aria-label="地点搜索结果"></ul>
+        </div>
+        <div class="quick-places" id="quick-places" aria-label="常找地点">
+          <button type="button" data-place-id="main">主楼</button>
+          <button type="button" data-place-id="new-main">新主楼</button>
+          <button type="button" data-place-id="library">图书馆</button>
+          <button type="button" data-place-id="gymnasium">体育馆</button>
+          <button type="button" data-place-id="training-lane">跑廊</button>
+        </div>
+        <button class="ask-link" id="ask-ai-link" type="button">搜不到？直接问 AI →</button>
+      </div>
+    </header>
+
+    <figure class="map">
+      <div class="map-viewport" id="map-viewport" role="region" aria-label="学院路校区地图"
+        aria-describedby="map-keys" tabindex="0">
+        <p id="map-keys" class="visually-hidden">方向键移动地图，加号和减号缩放，Home 键回到全图。</p>
+        <img class="map-image" id="map-image" src="campus-base.webp" draggable="false"
+          alt="学院路校区道路、建筑、绿地和球场的示意图">
+        <svg class="map-route" id="map-route" aria-hidden="true"></svg>
+        <div class="map-labels" id="map-labels"></div>
+      </div>
+
+      <div class="layer-bar" id="layer-bar" aria-label="地图筛选"></div>
+
+      <div class="route-bar" id="route-bar" hidden>
+        <span id="route-summary"></span>
+        <button type="button" id="route-goto">看终点</button>
+        <button type="button" id="route-clear">清除</button>
+      </div>
+
+      <div class="place-card" id="place-card" role="group" aria-label="地点详情" hidden></div>
+
+      <div class="compass" aria-label="上方为北">
+        <span>N</span>
+        <i aria-hidden="true"></i>
+      </div>
+      <div class="map-controls" aria-label="地图操作">
+        <div class="zoom-controls">
+          <button type="button" id="zoom-in" aria-label="放大地图" title="放大地图"><span class="plus-icon" aria-hidden="true"></span></button>
+          <button type="button" id="zoom-out" aria-label="缩小地图" title="缩小地图"><span class="minus-icon" aria-hidden="true"></span></button>
+        </div>
+        <button type="button" class="reset" id="reset-map" aria-label="回到全图" title="回到全图"><span class="fit-icon" aria-hidden="true"></span></button>
+      </div>
+      <div class="map-scale" id="map-scale" aria-hidden="true">
+        <span class="map-scale-label" id="map-scale-label">200 m</span>
+        <i class="map-scale-line" id="map-scale-line"></i>
+      </div>
+      <div class="zoom-bar" aria-label="缩放倍率调节">
+        <input type="range" id="zoom-slider" min="1" max="5" step="0.1" value="1" aria-label="缩放倍率">
+        <div class="map-view-status" id="map-view-status">全图</div>
+      </div>
+      <div class="map-debug" id="map-debug" hidden><span>0, 0</span><button type="button">复制坐标</button></div>
+    </figure>
+
+    <aside class="guide" aria-label="地图图例和地点目录">
+      <h2>地点目录</h2>
+      <div class="place-index" id="place-index"></div>
+      <a class="overview-link" href="北航学院路校区-点位标注图.png" target="_blank" rel="noopener">
+        <span class="picture-icon" aria-hidden="true"></span>
+        打开高清全图
+      </a>
+      <p class="overview-note">点位和卡片内容都可以在维护模式里自己添加、修改。</p>
+      <p class="disclaimer">示意图，不用于导航；办理信息以学校最新通知为准。</p>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>美育课程作业 · 校园导览示意图</span>
+    <nav class="sources" aria-label="地图资料">
+      <a href="https://iiif.buaa.edu.cn/__local/9/51/45/02938A3C2670CA4B0158AA7BFF3_7052FB1F_992DF.pdf" target="_blank" rel="noopener noreferrer">校方平面图</a>
+      <a href="https://ditu.amap.com/place/B000A830XU" target="_blank" rel="noopener noreferrer">高德地图</a>
+      <a href="https://cgyy.buaa.edu.cn/venue/home" target="_blank" rel="noopener noreferrer">场馆预约</a>
+    </nav>
+  </footer>
+
+  <aside class="editor" id="editor" hidden aria-label="地点维护">
+    <header class="editor-head">
+      <div>
+        <p class="editor-kicker">维护模式</p>
+        <h2>添加或修改地点</h2>
+      </div>
+      <button class="icon-button" id="editor-close" type="button" aria-label="关闭维护">×</button>
+    </header>
+    <p class="editor-banner" id="editor-banner"></p>
+    <nav class="editor-tabs" aria-label="维护分区">
+      <button type="button" data-tab="list" class="is-active">地点</button>
+      <button type="button" data-tab="import">批量导入</button>
+      <button type="button" data-tab="pending">待定位 <span id="pending-count">0</span></button>
+      <button type="button" data-tab="faq">问答 <span id="faq-count">0</span></button>
+    </nav>
+    <div class="editor-toolbar">
+      <button type="button" id="editor-new" class="primary">新增地点</button>
+      <button type="button" id="editor-export">导出</button>
+      <button type="button" id="editor-publish">发布</button>
+      <button type="button" id="editor-discard" class="danger" hidden>放弃草稿</button>
+    </div>
+    <div class="editor-body">
+      <section data-panel="list" id="editor-list-panel">
+        <p class="editor-tip">点「新增地点」后，在地图上点一下就能落点。也可以先批量导入名单，再逐个定位。</p>
+        <details class="editor-changes" id="editor-changes" hidden>
+          <summary>未发布变更（<span id="changes-count">0</span>）</summary>
+          <div id="changes-list"></div>
+        </details>
+        <div class="editor-filter">
+          <input type="search" id="editor-search" placeholder="搜地点名或俗称（含官方地点）" autocomplete="off">
+          <div class="editor-scope" role="group" aria-label="列表范围">
+            <button type="button" data-scope="custom" class="is-active">自定义/已改</button>
+            <button type="button" data-scope="all">全部地点</button>
+          </div>
+          <select id="editor-status-filter" aria-label="按状态筛选">
+            <option value="all">全部状态</option>
+            <option value="example">仅看示例数据</option>
+            <option value="unverified">仅看待核对 / 示意</option>
+            <option value="hidden">仅看已隐藏</option>
+          </select>
+        </div>
+        <div id="editor-list"></div>
+        <details class="editor-backups">
+          <summary>历史备份</summary>
+          <div id="editor-backups"></div>
+        </details>
+      </section>
+
+      <section data-panel="import" id="editor-import-panel" hidden>
+        <p class="editor-tip">从 Excel 复制表格，或粘贴/上传 CSV、TSV。第一行是表头，支持列：name、category、aliases、location、hours、summary、source、verifiedAt、x、y、minZoom。</p>
+        <textarea id="import-text" rows="6" placeholder="name,category,aliases,location,hours,summary,source,verifiedAt,x,y&#10;新东门外卖柜,delivery,东门外卖,新东门外侧,,取外卖,新生推送,2026-11-26,1120,596"></textarea>
+        <div class="editor-row">
+          <button type="button" id="import-parse">解析表格</button>
+          <label class="editor-file">选择文件<input type="file" id="import-file" accept=".csv,.tsv,.txt,.js,.json" hidden></label>
+        </div>
+        <div class="editor-row">
+          <button type="button" id="import-template">下载 CSV 模板</button>
+          <button type="button" id="export-csv">导出自定义为 CSV</button>
+        </div>
+        <p class="editor-tip">Excel 请另存为「CSV UTF-8」，否则中文可能乱码。</p>
+        <div id="import-preview"></div>
+        <button type="button" id="import-apply" class="primary" hidden>导入有效行</button>
+      </section>
+
+      <section data-panel="pending" id="editor-pending-panel" hidden>
+        <p class="editor-tip">这些地点还没定位。选中一条，再点地图上的位置。</p>
+        <div id="pending-list"></div>
+      </section>
+
+      <section data-panel="faq" id="editor-faq-panel" hidden>
+        <p class="editor-tip">维护「航小导」离线知识库。保存后立即生效，可导出或直接发布写入 campus-faq.js。</p>
+        <div class="editor-row">
+          <button type="button" id="faq-new" class="primary">新增问答</button>
+          <button type="button" id="faq-export">导出问答</button>
+          <button type="button" id="faq-publish">发布问答</button>
+        </div>
+        <div id="faq-list"></div>
+        <form id="faq-form" hidden novalidate>
+          <div class="form-head">
+            <button type="button" id="faq-cancel" class="link-button">← 返回问答列表</button>
+            <strong id="faq-form-title">新增问答</strong>
+          </div>
+          <label class="field"><span>问题标题 *</span><input name="title" type="text" required placeholder="如：校园网怎么连"></label>
+          <label class="field"><span>常见问法 / 别名（每行一个）</span><textarea name="aliases" rows="2" placeholder="校园网认证&#10;连不上网"></textarea></label>
+          <label class="field"><span>关键词标签（逗号或换行分隔）</span><input name="tags" type="text" placeholder="校园网, WiFi, 新生"></label>
+          <label class="field"><span>一句话结论 *</span><textarea name="answer" rows="2" required placeholder="先给核心结论"></textarea></label>
+          <label class="field"><span>办理步骤（每行一步）</span><textarea name="steps" rows="4" placeholder="1. 第一步…&#10;2. 第二步…"></textarea></label>
+          <label class="field"><span>关联地点 ID（逗号分隔，可选）</span><input name="places" type="text" placeholder="如：gymnasium, library"></label>
+          <div class="form-grid">
+            <label class="field"><span>来源（每行一个）</span><input name="source" type="text" placeholder="官方链接或核对说明"></label>
+            <label class="field"><span>核对日期</span><input name="verifiedAt" type="date"></label>
+          </div>
+          <label class="field"><span>可信度</span><select name="confidence">
+            <option value="verified">已核对</option>
+            <option value="estimated">信息待核</option>
+            <option value="needs-check">待核对</option>
+          </select></label>
+          <div class="form-actions">
+            <button type="submit" class="primary" id="faq-save">保存问答</button>
+            <button type="button" id="faq-delete" class="danger" hidden>删除</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="editor-form-panel" hidden>
+        <form id="place-form" novalidate>
+          <div class="form-head">
+            <button type="button" id="form-back" class="link-button">← 返回列表</button>
+            <strong id="form-title">新增地点</strong>
+          </div>
+          <p class="form-error" id="form-error" hidden></p>
+
+          <div class="form-grid">
+            <label class="field"><span>名称 *</span><input name="name" type="text" required autocomplete="off"></label>
+            <label class="field"><span>分类 *</span><select name="kind"></select></label>
+          </div>
+          <label class="field"><span>所属地点（做子场馆时选）</span><select name="parent"><option value="">不挂在其他地点下</option></select></label>
+          <label class="field"><span>别名 / 俗称（每行一个）</span><textarea name="aliases" rows="2" placeholder="跑廊&#10;体能走廊"></textarea></label>
+          <div class="form-grid">
+            <label class="field"><span>位置描述</span><input name="location" placeholder="如：体育馆主馆 2 层"></label>
+            <label class="field"><span>开放时间</span><input name="hours" placeholder="如：06:30–21:30"></label>
+          </div>
+          <label class="field"><span>卡片介绍（支持回车分段）</span><textarea name="summary" rows="4" placeholder="写点新生用得上的说明，支持回车分段"></textarea></label>
+
+          <fieldset class="field-group">
+            <legend>卡片配图（可选）</legend>
+            <label class="field"><span>图片地址或已压缩图片</span><input name="image" type="text" placeholder="https://... 或项目内路径如 photos/gym.jpg"></label>
+            <div class="editor-row">
+              <label class="editor-file">选择本地图片<input type="file" id="image-file" accept="image/*" hidden></label>
+              <button type="button" id="image-clear" class="field-button">清除图片</button>
+            </div>
+            <p class="field-note">本地图片会自动压缩后写入卡片，也可直接填网址或项目内相对路径。</p>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>地图位置</legend>
+            <div class="form-grid form-grid--coords">
+              <label class="field"><span>x</span><input name="x" type="number" step="0.1" min="0"></label>
+              <label class="field"><span>y</span><input name="y" type="number" step="0.1" min="0"></label>
+              <button type="button" id="pick-point" class="field-button">在地图上选点</button>
+            </div>
+            <label class="field"><span>放大到几倍可见（1–5，留空跟随默认）</span><input name="minZoom" type="number" step="0.1" min="1" max="5" placeholder="留空默认，例如填 1.5 或 3"></label>
+            <div class="form-grid">
+              <label class="field"><span>标签方向（新生点位）</span><select name="labelSide">
+                <option value="right">右侧（默认）</option>
+                <option value="left">左侧</option>
+              </select></label>
+              <div class="field-checks">
+                <label class="field check"><input type="checkbox" name="labelBelow"><span>标签放点位下方</span></label>
+                <label class="field check"><input type="checkbox" name="vertical"><span>竖排标签</span></label>
+              </div>
+            </div>
+            <p class="field-note">没有坐标会进入「待定位」，内容不会丢。</p>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>卡片：设施 / 子场馆</legend>
+            <div id="facility-rows"></div>
+            <button type="button" id="facility-add" class="field-button">+ 添加设施</button>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>卡片：主按钮</legend>
+            <div id="action-rows"></div>
+            <button type="button" id="action-add" class="field-button">+ 添加按钮</button>
+          </fieldset>
+
+          <div class="form-grid">
+            <label class="field"><span>来源</span><input name="source" placeholder="官方链接或现场核对说明"></label>
+            <label class="field"><span>核对日期</span><input name="verifiedAt" type="date"></label>
+          </div>
+          <div class="form-grid">
+            <label class="field"><span>可信度</span><select name="confidence">
+              <option value="verified">已核对</option>
+              <option value="estimated">位置/信息待核</option>
+              <option value="needs-check">先不展示详情</option>
+            </select></label>
+            <label class="field check"><input type="checkbox" name="hidden"><span>隐藏（不在地图上显示）</span></label>
+          </div>
+          <label class="field check"><input type="checkbox" name="example"><span>标记为示例数据</span></label>
+
+          <div class="form-actions">
+            <button type="submit" class="primary" id="form-save">保存</button>
+            <button type="button" id="form-duplicate" hidden>复制为新地点</button>
+            <button type="button" id="form-delete" class="danger">删除 / 隐藏</button>
+            <button type="button" id="form-restore" hidden>恢复官方</button>
+          </div>
+          <label class="field check"><input type="checkbox" id="form-continuous"><span>保存后继续标注下一个</span></label>
+
+          <section class="form-preview">
+            <h3>卡片预览</h3>
+            <div id="editor-preview"></div>
+          </section>
+        </form>
+      </section>
+    </div>
+  </aside>
+
+  <aside class="assistant" id="assistant" hidden aria-label="校园问答">
+    <header class="assistant-head">
+      <div>
+        <p class="assistant-kicker">航小导 · 校园问答</p>
+        <h2>问点搜不到的事</h2>
+      </div>
+      <div class="assistant-actions">
+        <span class="assistant-mode" id="assistant-mode">离线知识库</span>
+        <button class="icon-button" id="assistant-close" type="button" aria-label="关闭问答">×</button>
+      </div>
+    </header>
+    <div class="assistant-messages" id="assistant-messages" aria-live="polite"></div>
+    <div class="assistant-suggestions" id="assistant-suggestions"></div>
+    <form class="assistant-input" id="assistant-form">
+      <textarea id="assistant-text" rows="1" placeholder="比如：校园卡丢了怎么办"></textarea>
+      <button type="submit">发送</button>
+    </form>
+    <p class="assistant-note">回答来自核对过的资料，会标出处；办理信息以学校最新通知为准。</p>
+  </aside>
+
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+  <div class="place-sheet" id="place-sheet" role="dialog" aria-modal="false" aria-label="地点详情" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-body" id="place-sheet-body"></div>
+  </div>
+
+  <div class="pick-bar" id="pick-bar" hidden>
+    <span>点击地图上的位置</span>
+    <button type="button" id="pick-cancel">取消</button>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</body>
+</html>
