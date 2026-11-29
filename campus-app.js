@@ -18,6 +18,7 @@
     selectedId: null,
     hoveredId: null,
     routeFromId: null,
+    userPos: null,
     filter: "all",
     editing: false,
     assistantOpen: false,
@@ -213,6 +214,14 @@
         }
       }
 
+      document.getElementById("route-guide")?.addEventListener("click", () => {
+        if (state.userPos) {
+          state.routeFromId = "__me__";
+          this.toast("已将「我的位置」设为起点，点地图上任意建筑即可沿路导航");
+        } else {
+          this.toast("点地图右下角定位图标或任意建筑卡片里的「从这里出发」，再点终点即可沿路导航");
+        }
+      });
       document.getElementById("ai-toggle")?.addEventListener("click", () => {
         if (state.assistantOpen) this.assistant?.close();
         else this.openAssistant();

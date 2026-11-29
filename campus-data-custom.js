@@ -1,6 +1,6 @@
 globalThis.campusCustomData = {
   "version": 1,
-  "updatedAt": "2026-11-28T14:32:08.664Z",
+  "updatedAt": "2026-11-29T12:45:02",
   "author": "team",
   "places": {
     "gymnasium": {
@@ -368,10 +368,10 @@ globalThis.campusCustomData = {
     "amap-security-hall": {
       "id": "amap-security-hall",
       "name": "保卫处综合服务大厅",
-      "kind": "amap",
+      "kind": "service",
       "x": 634,
       "y": 406,
-      "minZoom": 2,
+      "minZoom": 1.5,
       "labelBelow": true,
       "aliases": [
         "保卫处",
@@ -664,7 +664,7 @@ globalThis.campusCustomData = {
     "amap-hangwei-dining": {
       "id": "amap-hangwei-dining",
       "name": "航味餐厅",
-      "kind": "amap",
+      "kind": "dining",
       "x": 628,
       "y": 540,
       "minZoom": 2,
@@ -681,10 +681,10 @@ globalThis.campusCustomData = {
     "amap-chaoshifa": {
       "id": "amap-chaoshifa",
       "name": "超市发",
-      "kind": "amap",
+      "kind": "service",
       "x": 316,
       "y": 515,
-      "minZoom": 2,
+      "minZoom": 1.5,
       "aliases": [
         "校内超市",
         "西区超市"
@@ -744,10 +744,10 @@ globalThis.campusCustomData = {
     "amap-bike-repair": {
       "id": "amap-bike-repair",
       "name": "修理电动车自行车",
-      "kind": "amap",
+      "kind": "service",
       "x": 314,
       "y": 396,
-      "minZoom": 2.5,
+      "minZoom": 2,
       "aliases": [
         "修车点",
         "修自行车"
@@ -803,7 +803,7 @@ globalThis.campusCustomData = {
       "image": "",
       "x": 389.3,
       "y": 517.8,
-      "minZoom": 3,
+      "minZoom": 2,
       "source": "现场核对",
       "verifiedAt": "2026-11-28",
       "confidence": "verified",
@@ -1432,7 +1432,7 @@ globalThis.campusCustomData = {
       "image": "",
       "x": 471.1,
       "y": 168,
-      "minZoom": 3,
+      "minZoom": 2,
       "source": "",
       "verifiedAt": "2026-11-28",
       "confidence": "estimated",

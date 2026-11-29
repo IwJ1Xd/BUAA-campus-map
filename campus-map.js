@@ -27,7 +27,9 @@
   let zoomIn;
   let zoomOut;
   let zoomSlider;
+  let locateButton;
   let resetButton;
+  let userDot;
   let viewStatus;
   let scaleLabel;
   let scaleLine;
@@ -69,6 +71,7 @@
     zoomIn = document.getElementById("zoom-in");
     zoomOut = document.getElementById("zoom-out");
     zoomSlider = document.getElementById("zoom-slider");
+    locateButton = document.getElementById("locate-me");
     resetButton = document.getElementById("reset-map");
     viewStatus = document.getElementById("map-view-status");
     scaleLabel = document.getElementById("map-scale-label");
@@ -179,7 +182,8 @@
   }
 
   function priority(place) {
-    if (place.kind === "road") return 4;
+    if (place.kind === "road") return 5;
+    if (place.id.startsWith("residence-") || /住宅/.test(place.name)) return 4;
     if (place.level === "primary") return 0;
     if (place.level === "poi") return 1;
     if (place.kind === "amap") return 3;
@@ -243,6 +247,7 @@
     labels.style.setProperty("--label-scale", scales.label.toFixed(3));
     labels.style.setProperty("--poi-scale", scales.poi.toFixed(3));
     drawRoute();
+    drawUserDot();
     drawMarkers(scales);
 
     zoomIn.disabled = view.zoom >= MAX_ZOOM;
@@ -597,6 +602,7 @@
       const targetZoom = clamp(Number(zoomSlider.value), 1, MAX_ZOOM);
       zoomAround(targetZoom, { x: view.width / 2, y: view.height / 2 });
     });
+    locateButton?.addEventListener("click", locateMe);
     resetButton.addEventListener("click", resetMap);
     routeClear?.addEventListener("click", clearRoute);
     routeGoto?.addEventListener("click", () => {
@@ -809,7 +815,74 @@
     render();
   }
 
+  // WGS-84 (浏览器 GPS) -> 学院路校区底图坐标，按北门/南门/东门/西门拟合
+  function gpsToMap(lon, lat) {
+    const x = 631.8 + (lon - 116.3410) * 77530 + (39.9859 - lat) * 200;
+    const y = 53.8 + (39.9859 - lat) * 95820 + (lon - 116.3410) * 960;
+    return { x, y };
+  }
+
+  function drawUserDot() {
+    if (!labels) return;
+    if (!userDot || !labels.contains(userDot)) {
+      userDot = document.createElement("span");
+      userDot.className = "map-user-dot";
+      userDot.hidden = true;
+      labels.append(userDot);
+    }
+    const pos = C.state.userPos;
+    if (!pos) {
+      userDot.hidden = true;
+      return;
+    }
+    const sx = left + pos.x * scale;
+    const sy = top + pos.y * scale;
+    userDot.hidden = false;
+    userDot.style.transform = "translate(" + sx.toFixed(1) + "px, " + sy.toFixed(1) + "px)";
+  }
+
+  function locateMe() {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      C.toast("当前浏览器不支持定位功能", "error");
+      return;
+    }
+    if (locateButton) locateButton.disabled = true;
+    C.toast("正在获取定位…");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        if (locateButton) locateButton.disabled = false;
+        const { longitude, latitude } = position.coords;
+        const pt = gpsToMap(longitude, latitude);
+        if (pt.x < -40 || pt.x > mapWidth() + 40 || pt.y < -40 || pt.y > mapHeight() + 40) {
+          C.toast("当前定位不在北航学院路校区范围内（仅支持校内定位）", "error");
+          return;
+        }
+        const clamped = {
+          id: "__me__",
+          name: "我的位置",
+          x: clamp(pt.x, 10, mapWidth() - 10),
+          y: clamp(pt.y, 10, mapHeight() - 10),
+        };
+        C.state.userPos = clamped;
+        C.state.routeFromId = "__me__";
+        locateButton?.classList.add("is-active");
+        drawUserDot();
+        flyTo(clamped.x, clamped.y, 2.4);
+        C.toast("已定位到校园内，点任意建筑即可从「我的位置」沿路导航");
+      },
+      (error) => {
+        if (locateButton) locateButton.disabled = false;
+        const msg = error && error.code === 1
+          ? "定位权限被拒绝，请在浏览器设置中允许获取位置"
+          : "无法获取定位（需在 HTTPS 线上网址或手机开启定位服务后使用）";
+        C.toast(msg, "error");
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 },
+    );
+  }
+
   function resolvePlace(ref) {
+    if (ref === "__me__" || (ref && ref.id === "__me__")) return C.state.userPos || null;
     const place = typeof ref === "string" ? C.store.get(ref) : ref;
     if (!place) return null;
     const target = place.parent ? (C.store.get(place.parent) || place) : place;

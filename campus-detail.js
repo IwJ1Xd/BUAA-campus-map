@@ -187,6 +187,46 @@
       wrapper.append(summary);
     }
 
+    if (!options.preview && place.x != null && place.y != null && !place.parent && C.map?.showRoute) {
+      const navBar = document.createElement("div");
+      navBar.className = "card-nav-bar";
+      const fromId = C.state.routeFromId;
+      const fromPlace = fromId === "__me__" ? C.state.userPos : (fromId ? C.store.get(fromId) : null);
+
+      if (fromPlace && fromPlace.id !== place.id) {
+        const go = document.createElement("button");
+        go.type = "button";
+        go.className = "card-nav-btn card-nav-btn--primary";
+        go.textContent = "沿路导航：从「" + fromPlace.name + "」到这里";
+        go.addEventListener("click", () => {
+          C.map.showRoute(fromPlace, place);
+          if (fromId !== "__me__") C.state.routeFromId = null;
+          if (isMobile()) close();
+          else renderPlace(place.id, { mode, focusCard: false });
+        });
+        navBar.append(go);
+      }
+
+      const setStart = document.createElement("button");
+      setStart.type = "button";
+      setStart.className = fromPlace && fromPlace.id !== place.id ? "card-nav-btn" : "card-nav-btn card-nav-btn--primary";
+      setStart.textContent = fromId === place.id
+        ? "取消步行起点"
+        : (fromPlace ? "改设这里为起点" : "从这里出发（步行导航）");
+      setStart.addEventListener("click", () => {
+        if (C.state.routeFromId === place.id) {
+          C.state.routeFromId = null;
+          C.toast("已取消步行起点");
+        } else {
+          C.state.routeFromId = place.id;
+          C.toast("已设「" + place.name + "」为起点，点任意其他建筑即可规划沿路路线");
+        }
+        renderPlace(place.id, { mode, focusCard: false });
+      });
+      navBar.append(setStart);
+      wrapper.append(navBar);
+    }
+
     if ((place.facilities || []).length || (C.store && C.store.childrenOf && C.store.childrenOf(place.id).length)) {
       const facilities = facilitiesOf(place);
       const section = document.createElement("section");
@@ -320,38 +360,6 @@
     const footer = document.createElement("div");
     footer.className = "card-footer";
     if (!options.preview) {
-      if (place.x != null && place.y != null && !place.parent && C.map?.showRoute) {
-        const fromId = C.state.routeFromId;
-        const fromPlace = fromId ? C.store.get(fromId) : null;
-        if (fromPlace && fromPlace.id !== place.id) {
-          const go = document.createElement("button");
-          go.type = "button";
-          go.className = "card-edit card-edit--primary";
-          go.textContent = "从「" + fromPlace.name + "」到这里";
-          go.addEventListener("click", () => {
-            C.map.showRoute(fromPlace, place);
-            C.state.routeFromId = null;
-            if (isMobile()) close();
-            else renderPlace(place.id, { mode, focusCard: false });
-          });
-          footer.append(go);
-        }
-        const setStart = document.createElement("button");
-        setStart.type = "button";
-        setStart.className = "card-edit";
-        setStart.textContent = fromId === place.id ? "取消起点" : (fromPlace ? "改设这里为起点" : "从这里出发");
-        setStart.addEventListener("click", () => {
-          if (C.state.routeFromId === place.id) {
-            C.state.routeFromId = null;
-            C.toast("已取消步行起点");
-          } else {
-            C.state.routeFromId = place.id;
-            C.toast("已设「" + place.name + "」为起点，点任意其他地点即可规划沿路路线");
-          }
-          renderPlace(place.id, { mode, focusCard: false });
-        });
-        footer.append(setStart);
-      }
       if (C.editor) {
         const edit = document.createElement("button");
         edit.type = "button";

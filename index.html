@@ -42,6 +42,7 @@
       </div>
       <div class="masthead-actions">
         <span class="masthead-location">学院路校区</span>
+        <button class="ghost-button" id="route-guide" type="button">步行导航</button>
         <button class="ghost-button" id="ai-toggle" type="button">问 AI</button>
         <button class="icon-button" id="edit-toggle" type="button" aria-label="添加或修改地点" title="添加或修改地点">⚙</button>
       </div>
@@ -74,7 +75,7 @@
           <button type="button" data-place-id="new-main">新主楼</button>
           <button type="button" data-place-id="library">图书馆</button>
           <button type="button" data-place-id="gymnasium">体育馆</button>
-          <button type="button" data-place-id="training-lane">跑廊</button>
+          <button type="button" data-place-id="stands">跑廊</button>
         </div>
         <button class="ask-link" id="ask-ai-link" type="button">搜不到？直接问 AI →</button>
       </div>
@@ -109,6 +110,7 @@
           <button type="button" id="zoom-in" aria-label="放大地图" title="放大地图"><span class="plus-icon" aria-hidden="true"></span></button>
           <button type="button" id="zoom-out" aria-label="缩小地图" title="缩小地图"><span class="minus-icon" aria-hidden="true"></span></button>
         </div>
+        <button type="button" class="locate" id="locate-me" aria-label="定位我的位置" title="定位我的位置"><span class="locate-icon" aria-hidden="true"></span></button>
         <button type="button" class="reset" id="reset-map" aria-label="回到全图" title="回到全图"><span class="fit-icon" aria-hidden="true"></span></button>
       </div>
       <div class="map-scale" id="map-scale" aria-hidden="true">
